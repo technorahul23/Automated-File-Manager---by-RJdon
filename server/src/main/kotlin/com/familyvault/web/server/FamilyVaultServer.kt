@@ -231,7 +231,9 @@ class ServerContext(
         // Sealed lists: the reading job's lists and the unlocked copies' index show no file or folder name on disk.
         familyvault.core.SealedListChecks.all() +
         // Prompt 10: the first-run guide's five steps, and "Start with Windows" on a stand-in registry.
-        listOf(familyvault.core.FirstRunGuide.check(), familyvault.core.StartWithWindows.check()) + extraChecks
+        listOf(familyvault.core.FirstRunGuide.check(), familyvault.core.StartWithWindows.check()) +
+        // "Where your data is kept": made-up data moved to another folder, every copy checked, the old one to a stand-in bin.
+        listOf(com.familyvault.web.core.DataLocationChecks.move()) + extraChecks
 
     companion object {
         fun appVersion(): String {
@@ -386,6 +388,7 @@ fun Application.familyVaultModule(ctx: ServerContext) {
         RecoveryApi(ctx).install(this)
         LockApi(ctx).install(this)
         GuideApi(ctx).install(this)
+        DataFolderApi(ctx).install(this)
         get("/api/{...}") {
             call.respond(HttpStatusCode.NotFound, ErrorDto("notFound"))
         }

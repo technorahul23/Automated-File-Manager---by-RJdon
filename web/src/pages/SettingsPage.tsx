@@ -6,6 +6,7 @@ import { useTheme, type ThemeChoice } from '../theme';
 import { ExportCard } from '../ExportCard';
 import { GuideCard } from '../FirstRunGuide';
 import { StartupCard } from '../StartupCard';
+import { DataFolderCard } from '../DataFolderCard';
 
 const SORTING: { to: string; title: StringKey; hint: StringKey }[] = [
   { to: '/settings/folders', title: 'settingsFolders', hint: 'settingsFoldersHint' },
@@ -71,6 +72,8 @@ export function SettingsPage() {
       </div>
 
       <StartupCard />
+
+      <DataFolderCard />
 
       <LockCard />
 

@@ -18,7 +18,14 @@ fun main(args: Array<String>) {
         exitProcess(Uninstall.main(args))
     }
 
-    val paths = AppPaths.default().ensureCreated()
+    val paths = try {
+        AppPaths.default().ensureCreated()
+    } catch (e: com.familyvault.web.core.DataLocation.Missing) {
+        // The owner's chosen data folder is not there (a drive not plugged in). Never start empty
+        // somewhere else: say so on screen and stop. The folder is shown, never logged (rule 5).
+        DataFolderMissing.tell(e.folder.toString(), com.familyvault.web.core.DataLocation(AppPaths.standardHome()).pointerFile.toString())
+        exitProcess(1)
+    }
     // Must be set before the first log line, so logback writes into the app data folder.
     System.setProperty("fv.logDir", paths.logs.toString())
 
@@ -29,6 +36,13 @@ fun main(args: Array<String>) {
     val runtime = when (val result = AppRuntime.start(paths, FolderDialog.orNull(), scheduled)) {
         is AppRuntime.StartResult.AlreadyRunning -> exitProcess(0) // the first copy opens the browser, or scans
         is AppRuntime.StartResult.Started -> result.runtime
+    }
+
+    // After the rename: the owner's "Start with Windows" entry and daily task move to the new
+    // name, so they keep working. Only in the installed app; nothing happens when there are none.
+    familyvault.core.ScheduledScan.installedExe()?.let { exe ->
+        runCatching { familyvault.core.StartWithWindows.moveOldName(exe) }
+        runCatching { runtime.server.context.schedule.moveOldTask() }
     }
 
     val opened = java.util.concurrent.atomic.AtomicBoolean(false)

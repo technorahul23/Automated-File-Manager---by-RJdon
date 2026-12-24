@@ -79,3 +79,22 @@ class Tray(private val onOpen: () -> Unit, private val onQuit: () -> Unit) {
         return img
     }
 }
+
+/** The owner's chosen data folder cannot be found at start. Plain Swing, shown on top. */
+object DataFolderMissing {
+    fun tell(folder: String, note: String) {
+        if (java.awt.GraphicsEnvironment.isHeadless()) return
+        val strings = ResourceBundle.getBundle("app-strings")
+        val text = strings.getString("dataMissing.text").replace("{folder}", folder).replace("{note}", note)
+        val html = "<html><body style='width:400px'>" +
+            text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>") + "</body></html>"
+        javax.swing.SwingUtilities.invokeAndWait {
+            runCatching { javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager.getSystemLookAndFeelClassName()) }
+            val pane = javax.swing.JOptionPane(html, javax.swing.JOptionPane.WARNING_MESSAGE)
+            val dialog = pane.createDialog(strings.getString("dataMissing.title"))
+            dialog.isAlwaysOnTop = true
+            dialog.isVisible = true
+            dialog.dispose()
+        }
+    }
+}

@@ -4,6 +4,25 @@ Version numbers are `1.0.<GitHub run number>`.
 
 ## Unreleased
 
+- **New name: "Automated File Manager - by RJdon"** (was "RJ File Manager"). The screens, the
+  tray icon, the installer, the Start menu, the program file and the docs use it. The GitHub
+  repository is now `Automated-File-Manager---by-RJdon`; old links are forwarded by GitHub.
+  Updating from an older version: the installer replaces it (same upgrade id), your data stays
+  where it was, and a "Start with Windows" entry or daily-scan task made under the old name is
+  moved to the new name the first time the new version starts.
+- **Settings › "Where your data is kept"**: the owner can keep the app's data (settings,
+  members, search index, keys) in a folder of their choice, for example on a bigger drive, and
+  go back to the standard folder. The move happens at the next start, before anything is
+  opened: every file is copied and checked with SHA-256, then the app switches, then the old
+  copy goes to the Recycle Bin (never a permanent delete; if the Recycle Bin cannot take it, it
+  stays and the screen says where). If anything goes wrong, the data stays where it was. A
+  network drive or a folder that already holds data is refused. If the chosen folder is missing
+  at start (a drive not plugged in), the app says so and does not start empty. The lock, the
+  logs and the small note naming the folder stay in the standard folder. Diagnostics: new check
+  "dataFolderMove" (10 of 10).
+- Privacy: the commit history on GitHub no longer shows a personal email address (replaced
+  with the owner's private GitHub address). No file content changed.
+
 - **README: the `winget install` command is removed.** It could not work: the app is not in
   Microsoft's winget list yet. The files in `winget/` named a release that does not exist and had
   a placeholder checksum; they now match the published v1.0.0 installer (version 1.0.2). They must

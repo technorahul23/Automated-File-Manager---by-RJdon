@@ -27,8 +27,8 @@ import javax.swing.UIManager
  *
  * 1. Always: the "Start with Windows" entry and the daily-scan task are removed, so Windows does
  *    not try to start a program that is gone.
- * 2. The owner's data (`%LOCALAPPDATA%\FamilyVaultWeb`: settings, members, search index, keys)
- *    is **kept** unless the owner ticks "Remove my data" (unticked at first). A silent uninstall
+ * 2. The owner's data (`%LOCALAPPDATA%\FamilyVaultWeb`, or the folder picked in Settings:
+ *    settings, members, search index, keys) is **kept** unless the owner ticks "Remove my data" (unticked at first). A silent uninstall
  *    never removes it.
  * 3. Ticked: the data folder goes to the Recycle Bin in one piece, never a permanent delete
  *    (rule 3). If the Recycle Bin might not take it, nothing is removed and the owner is told.
@@ -61,7 +61,10 @@ object Uninstall {
     fun main(args: Array<String>): Int {
         val quiet = args.contains(QUIET) || GraphicsEnvironment.isHeadless()
         val outcome = run(
-            paths = AppPaths.default(),
+            paths = runCatching { AppPaths.default() }.getOrElse {
+                // The picked data folder is gone (a drive not plugged in): only the standard folder.
+                AppPaths(AppPaths.standardHome())
+            },
             quiet = quiet,
             ask = Dialogs::ask,
             tell = Dialogs::tell,
@@ -79,12 +82,16 @@ object Uninstall {
         ask: (Question) -> Boolean,
         tell: (Outcome, File) -> Unit,
         startup: StartWithWindows.Registry = StartWithWindows.WindowsRun,
+        oldStartup: StartWithWindows.Registry = StartWithWindows.OldWindowsRun,
         tasks: ScheduledScan.Tasks = SchTasks,
         heldFiles: () -> Int = ::heldFilesOnThisPc,
         recycle: (File) -> Boolean = RecycleBin::moveFolderTo,
     ): Outcome {
         StartWithWindows.removeAny(startup)
-        runCatching { if (tasks.query(ScheduledScan.TASK_NAME) != null) tasks.delete(ScheduledScan.TASK_NAME) }
+        StartWithWindows.removeAny(oldStartup)
+        for (name in listOf(ScheduledScan.TASK_NAME, ScheduledScan.OLD_TASK_NAME)) {
+            runCatching { if (tasks.query(name) != null) tasks.delete(name) }
+        }
 
         val data = paths.root.toFile()
         if (quiet || !data.isDirectory) return Outcome.KEPT
@@ -101,7 +108,15 @@ object Uninstall {
                     Outcome.KEPT_RUNNING
                 } else {
                     instance.close()
-                    if (recycle(data)) Outcome.REMOVED else Outcome.KEPT_NO_BIN
+                    if (recycle(data)) {
+                        // Data kept in a folder the owner picked: the standard folder still holds the
+                        // small note naming it and the logs. It goes to the Recycle Bin too.
+                        val home = paths.home.toFile()
+                        if (home.absoluteFile != data.absoluteFile && home.isDirectory) recycle(home)
+                        Outcome.REMOVED
+                    } else {
+                        Outcome.KEPT_NO_BIN
+                    }
                 }
             }
         }

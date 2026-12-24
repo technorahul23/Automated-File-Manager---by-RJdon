@@ -1,4 +1,4 @@
-# Spec · RJ File Manager
+# Spec · Automated File Manager
 
 Written 15 Nov 2026 from the Android app's `docs/PHASE1_SPEC.md` (decisions of 2–4 Nov 2026)
 and `WEB_APP_BLUEPRINT.md`. `CLAUDE.md` rules win if anything here seems to clash.
@@ -436,7 +436,7 @@ Same rules as the phone app's `MEDICAL_SPEC.md`, `MONEY_SPEC.md` and Reminders s
 
 ## 13. Owner decisions (15 Nov 2026)
 
-1. **GitHub repository:** `RJ_File_Manager`, private, on the owner's account.
+1. **GitHub repository:** `Automated-File-Manager---by-RJdon`, private, on the owner's account.
 2. **Sorting mode:** Copy is the default (section 5). Move stays available as a setting.
 3. **Folders:** no folder is assumed or suggested; the owner selects every folder to scan and
    the destination (section 2).

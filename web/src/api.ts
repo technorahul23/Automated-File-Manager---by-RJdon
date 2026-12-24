@@ -566,6 +566,17 @@ export interface Startup {
   canSet: boolean;
 }
 
+/** Settings, "Where your data is kept". Folders are shown on screen only. */
+export interface DataFolder {
+  folder: string;
+  isStandard: boolean;
+  pending: string;
+  pendingStandard: boolean;
+  last: '' | 'MOVED' | 'MOVED_OLD_KEPT' | 'FAILED';
+  oldFolder: string;
+  canPick: boolean;
+}
+
 export interface ScheduleState {
   exists: boolean;
   hour: number;

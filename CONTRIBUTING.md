@@ -1,6 +1,6 @@
-# Contributing to RJ File Manager
+# Contributing to Automated File Manager
 
-Thanks for helping. RJ File Manager is a local, offline Windows app that finds your files,
+Thanks for helping. Automated File Manager is a local, offline Windows app that finds your files,
 reads every page, sorts each file into the right folder and finds duplicates.
 
 ## Ground rules (please read first)
@@ -55,8 +55,8 @@ npm --version
 Clone the repository and run the main build from its root:
 
 ```powershell
-git clone https://github.com/technorahul23/RJ_File_Manager.git
-cd RJ_File_Manager
+git clone https://github.com/technorahul23/Automated-File-Manager---by-RJdon.git
+cd Automated-File-Manager---by-RJdon
 .\gradlew.bat build --console=plain
 ```
 

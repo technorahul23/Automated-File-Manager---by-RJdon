@@ -32,7 +32,7 @@ class UninstallTest {
             paths, quiet,
             ask = { asked = it; tick },
             tell = { o, _ -> told = o },
-            startup = startup, tasks = tasks, heldFiles = { held },
+            startup = startup, oldStartup = StartWithWindows.FakeRegistry(), tasks = tasks, heldFiles = { held },
             recycle = { recycled += it; binTakes },
         )
 

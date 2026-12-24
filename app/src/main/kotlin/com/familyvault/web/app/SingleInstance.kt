@@ -50,7 +50,7 @@ class SingleInstance(private val paths: AppPaths) : Closeable {
     fun requestScan() = request(paths.scanRequestFile)
 
     private fun request(file: java.nio.file.Path) {
-        val tmp = Files.createTempFile(paths.root, "request", ".tmp")
+        val tmp = Files.createTempFile(paths.home, "request", ".tmp")
         Files.writeString(tmp, System.currentTimeMillis().toString())
         Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
     }
