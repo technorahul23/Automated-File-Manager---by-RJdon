@@ -25,7 +25,7 @@ the browser hands the session cookie to *any* program on this PC that the browse
 
 | # | Severity | What | Proof |
 |---|---|---|---|
-| R2-F1 | **High** | The idle lock, and two of the request checks, are skipped for `//api/…` or `/%61pi/…` | Test, failed |
+| R2-F1 | **High, fixed** | The idle lock, and two of the request checks, are skipped for `//api/…` or `/%61pi/…` | Test, failed |
 | R2-F2 | Medium | The session cookie is sent to every other program on 127.0.0.1 | Browser test |
 | R2-F3 | Medium | The AI setting trusts any program that holds the port | Code + existing self-test |
 | R2-F4 | Medium | Before a passphrase is set, data keys depend on this PC only (rule 4) | Test, failed |
@@ -39,6 +39,8 @@ the browser hands the session cookie to *any* program on this PC that the browse
 
 ### R2-F1 (high): the idle lock and two request checks can be got around by how the address is written
 
+- **Fixed after this review:** `LocalhostGuard.isPlainPath` refuses (400) any address that is not
+  plainly written, before every other check. The proof tests below now run and pass.
 - Where: `FamilyVaultServer.kt:307` (the lock) and `LocalhostGuard.decide`, line
   `val isApi = path.startsWith("/api/") …`.
 - What happens: both checks look at the address **as typed**. The router reads it differently:

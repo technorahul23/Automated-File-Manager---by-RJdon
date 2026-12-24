@@ -4,6 +4,12 @@ Version numbers are `1.0.<GitHub run number>`.
 
 ## Unreleased
 
+- **Security: the idle lock can no longer be got around** (review R2-F1, high). While locked, the
+  app still answered addresses written in an unusual way (`//api/...`, `/%61pi/...`), and two
+  request checks were skipped for them. The app now refuses (400) every address that is not
+  written plainly, before any other check. This also closes the outside redirect noted in
+  R2-F9. The two proof tests are switched on, with more spellings; Diagnostics tries 11 bad
+  requests (was 9).
 - Documented the clean-machine Windows setup, automatic npm installation, test reports,
   offline-proof tasks, web-only checks, and installer prerequisites in the README and
   contributor guide.
