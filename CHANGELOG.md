@@ -4,6 +4,10 @@ Version numbers are `1.0.<GitHub run number>`.
 
 ## Unreleased
 
+- **README: the `winget install` command is removed.** It could not work: the app is not in
+  Microsoft's winget list yet. The files in `winget/` named a release that does not exist and had
+  a placeholder checksum; they now match the published v1.0.0 installer (version 1.0.2). They must
+  be updated for the next release, then sent to Microsoft, before the command comes back.
 - **Security: the idle lock can no longer be got around** (review R2-F1, high). While locked, the
   app still answered addresses written in an unusual way (`//api/...`, `/%61pi/...`), and two
   request checks were skipped for them. The app now refuses (400) every address that is not
