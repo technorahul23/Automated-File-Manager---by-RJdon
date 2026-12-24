@@ -49,6 +49,21 @@ class LocalhostGuardTest {
     }
 
     @Test
+    fun `an address not written plainly is refused and uses up no launch code`() {
+        val guard = LocalhostGuard(token, { port })
+        val bad = listOf("api/health", "//api/health", "/api//health", "/%61pi/health", "/api/%2e%2e/x",
+            "/./api/health", "/x/../api/health", "/api\\health", "/api/health;x", "//other.example")
+        assertEquals(emptyList(), bad.filter { LocalhostGuard.isPlainPath(it) })
+        val good = listOf("", "/", "/review", "/settings/diagnostics", "/api/sort/setup", "/assets/index-B_x1~9.js", "/favicon.svg")
+        assertEquals(emptyList(), good.filterNot { LocalhostGuard.isPlainPath(it) })
+
+        val code = guard.launch.issue()
+        val refused = guard.decide("GET", "//other.example", ownHost, null, "none", code, null)
+        assertEquals(LocalhostGuard.Decision.Reject(400, LocalhostGuard.Reason.BAD_PATH), refused)
+        assertEquals(LocalhostGuard.Decision.SetCookieAndRedirect("/"), guard.decide("GET", "/", ownHost, null, "none", code, null))
+    }
+
+    @Test
     fun `wrong Host is rejected (DNS rebinding)`() = guardedApp {
         val r = client.get("/api/health") {
             header(HttpHeaders.Host, "attacker.example:$port")

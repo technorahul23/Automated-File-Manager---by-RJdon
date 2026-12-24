@@ -1,15 +1,14 @@
 package com.familyvault.web.app
 
 import com.familyvault.web.core.AppPaths
-import org.junit.jupiter.api.Disabled
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * Review R2 (security), docs/SECURITY_REVIEW.md. Runs the real server (Netty) on 127.0.0.1 with a
- * made-up data folder. A test named "R2-Fn" proves a finding: it fails while the finding is open,
- * so it is switched off with @Disabled until the fix; remove @Disabled in the fixing PR.
+ * made-up data folder. A test named "R2-Fn" proves a finding: it failed before the fix. R2-F1 is
+ * fixed, so its tests run.
  */
 class SecurityReviewR2Test {
 
@@ -24,7 +23,6 @@ class SecurityReviewR2Test {
         }
     }
 
-    @Disabled("R2-F1 open: remove in the fixing PR")
     @Test
     fun `R2-F1 a locked app answers no API route, however the address is written`() = withApp { rt, cookie ->
         val lock = rt.server.context.appLock
@@ -33,15 +31,18 @@ class SecurityReviewR2Test {
         val port = rt.port
         // The plain address is refused while locked (this part holds today).
         assertEquals(423, LoopbackHttp.get(port, "/api/sort/setup", cookie).status, "/api/sort/setup")
-        // The same route, written with an empty segment or an encoded letter, must be refused too.
+        // The same route, written with an empty segment or an encoded letter, must be refused too:
+        // 400, because the app answers plainly written addresses only.
         val other = mutableMapOf<String, Int>()
-        for (path in listOf("//api/sort/setup", "/%61pi/sort/setup", "//api/recovery", "/%61pi/recovery")) {
+        for (path in listOf(
+            "//api/sort/setup", "/%61pi/sort/setup", "//api/recovery", "/%61pi/recovery",
+            "/api//sort/setup", "/api/%73ort/setup", "/api%2Fsort/setup", "/./api/sort/setup", "/x/../api/sort/setup",
+        )) {
             other[path] = LoopbackHttp.get(port, path, cookie).status
         }
-        assertEquals(emptyMap(), other.filterValues { it != 423 }, "routes answered while the app is locked")
+        assertEquals(emptyMap(), other.filterValues { it != 400 }, "routes answered while the app is locked")
     }
 
-    @Disabled("R2-F1 open: remove in the fixing PR")
     @Test
     fun `R2-F1 the request checks treat every spelling of an API address as the API`() {
         val token = com.familyvault.web.core.SessionToken.forTest("t0k3n")

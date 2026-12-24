@@ -12,6 +12,8 @@ import com.familyvault.web.core.SessionToken
  * Every later request carries the cookie. The token itself lives in memory only.
  *
  * Checks, in order (Prompt 9):
+ * 0. The address is written plainly ([isPlainPath], review R2-F1), so every check here and the
+ *    lock read it exactly as the router does.
  * 1. Host is exactly `127.0.0.1:<port>` (DNS rebinding).
  * 2. Origin, when sent, is exactly the app's own (another website, or another local port).
  * 3. Sec-Fetch-Site, when sent, is `same-origin`, or `none` for a page the owner opened
@@ -33,7 +35,7 @@ class LocalhostGuard(private val token: SessionToken, private val port: () -> In
         data class Reject(val status: Int, val reason: Reason) : Decision
     }
 
-    enum class Reason { WRONG_HOST, WRONG_ORIGIN, CROSS_SITE, WRONG_METHOD, NOT_JSON, NO_TOKEN, WRONG_TOKEN }
+    enum class Reason { BAD_PATH, WRONG_HOST, WRONG_ORIGIN, CROSS_SITE, WRONG_METHOD, NOT_JSON, NO_TOKEN, WRONG_TOKEN }
 
     val ownHost: String get() = "127.0.0.1:${port()}"
     val ownOrigin: String get() = "http://$ownHost"
@@ -49,6 +51,7 @@ class LocalhostGuard(private val token: SessionToken, private val port: () -> In
         cookieToken: String?,
         contentType: String? = null,
     ): Decision {
+        if (!isPlainPath(path)) return Decision.Reject(400, Reason.BAD_PATH)
         val isApi = path.startsWith("/api/") || path == "/api"
         // DNS rebinding: another website's name pointed at 127.0.0.1 still sends its own Host.
         if (port() <= 0 || host == null || !host.equals(ownHost, ignoreCase = true)) {
@@ -104,6 +107,8 @@ class LocalhostGuard(private val token: SessionToken, private val port: () -> In
             decide("OPTIONS", "/api/health", ownHost, ownOrigin, null, null, goodCookie),
             decide("GET", "/", ownHost, null, "none", code, null),
             decide("GET", "/", ownHost, null, "none", goodCookie, null),
+            decide("GET", "//api/health", ownHost, ownOrigin, "same-origin", null, goodCookie),
+            decide("GET", "/%61pi/health", ownHost, ownOrigin, "same-origin", null, goodCookie),
         )
         val rejected = bad.count { it is Decision.Reject }
         val good = decide("GET", "/api/health", ownHost, ownOrigin, "same-origin", null, goodCookie) == Decision.Allow &&
@@ -114,6 +119,17 @@ class LocalhostGuard(private val token: SessionToken, private val port: () -> In
 
     companion object {
         /** How many bad requests [selfCheck] sends. */
-        const val BAD_CASES = 9
+        const val BAD_CASES = 11
+
+        /**
+         * Whether [path] is written the one plain way the app's own page writes it: it starts with
+         * `/`, uses only letters, digits, `.`, `_`, `~` and `-`, and has no empty, `.` or `..` part. No path at all is the home page.
+         * The router drops empty parts and decodes `%61` to `a`, so `//api/...` and `/%61pi/...`
+         * reached the API while the checks took them for pages (review R2-F1).
+         */
+        fun isPlainPath(path: String): Boolean =
+            (path.isEmpty() || path.startsWith("/")) && !path.contains("//") &&
+                path.all { it == '/' || it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "._~-" } &&
+                path.split('/').none { it == "." || it == ".." }
     }
 }
