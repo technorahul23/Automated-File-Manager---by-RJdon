@@ -1,4 +1,4 @@
-# Blueprint: "RJ File Manager" (local web app)
+# Blueprint: "Automated File Manager" (local web app)
 
 A set of prompts to give **Claude Fable 5.2** (in Claude Code) to build a Windows app that
 runs in the browser, does the same job as the Family Vault Android app, and reuses as much of
@@ -22,7 +22,7 @@ What the app does:
    `<path-to>\family-vault-web`.
    **Prompt 0 is already done** (15 Nov 2026, on Opus 5.5): `CLAUDE.md`, `docs/REUSE_MAP.md`
    and `docs/SPEC.md` are in this folder. The owner's answers (GitHub repository
-   `RJ_File_Manager`, Copy by default, no assumed folders) are in `docs/SPEC.md` §13.
+   `Automated-File-Manager---by-RJdon`, Copy by default, no assumed folders) are in `docs/SPEC.md` §13.
 2. For each prompt, open a new Claude Code session in this folder. Add the Family Vault folder
    to the same session so the model can read the old code:
    `<path-to>\family-vault`
@@ -202,7 +202,7 @@ Copy everything inside each grey block.
 Kept here for the record. Its output is `CLAUDE.md`, `docs/REUSE_MAP.md` and `docs/SPEC.md`.
 
 ```text
-You are starting a new project in this folder: "RJ File Manager", a local web app.
+You are starting a new project in this folder: "Automated File Manager", a local web app.
 The older Android app "Family Vault" is in the added folder ..\family-vault. Read its
 CLAUDE.md, docs/HANDOFF.md, docs/PHASE1_SPEC.md and docs/SECURITY_REVIEW.md first.
 Only read files in ..\family-vault; never edit, commit or push anything there.
@@ -311,8 +311,8 @@ Read CLAUDE.md and docs/SPEC.md. Build the project skeleton in one PR:
   file (Hindi later).
 - App data in %LOCALAPPDATA%\FamilyVaultWeb (settings, database, logs, Holding area index).
 - Git: initialise this folder as a repository, commit the existing CLAUDE.md, docs/ and
-  WEB_APP_BLUEPRINT.md first, and push to the private GitHub repository RJ_File_Manager
-  (remote https://github.com/technorahul23/RJ_File_Manager), then work on a branch.
+  WEB_APP_BLUEPRINT.md first, and push to the private GitHub repository Automated-File-Manager---by-RJdon
+  (remote https://github.com/technorahul23/Automated-File-Manager---by-RJdon), then work on a branch.
 - GitHub Actions on windows-latest: build, unit tests, build the web app, jpackage the app.
   Upload the installer as an artifact. Version code = run number.
 - Offline proof (a CI step named "Prove the app has no internet access"):

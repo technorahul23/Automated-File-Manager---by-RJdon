@@ -1,20 +1,20 @@
-# RJ File Manager
+# Automated File Manager - by RJdon
 
-[![Build](https://github.com/technorahul23/RJ_File_Manager/actions/workflows/build.yml/badge.svg)](https://github.com/technorahul23/RJ_File_Manager/actions/workflows/build.yml)
+[![Build](https://github.com/technorahul23/Automated-File-Manager---by-RJdon/actions/workflows/build.yml/badge.svg)](https://github.com/technorahul23/Automated-File-Manager---by-RJdon/actions/workflows/build.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/technorahul23/RJ_File_Manager)](https://github.com/technorahul23/RJ_File_Manager/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/technorahul23/Automated-File-Manager---by-RJdon)](https://github.com/technorahul23/Automated-File-Manager---by-RJdon/releases/latest)
 
-A local, offline Windows app that finds your files, reads every page (English and Hindi OCR),
+A local web app for Windows (it opens in your browser, but only talks to your own PC) that finds your files, reads every page (English and Hindi OCR),
 sorts each file into the right folder and finds duplicates, including near-duplicates.
 It runs only on your own PC and never uses the internet. Nothing is deleted without your
 approval: removed files go to a Holding area first, with one-click undo.
 
-> Formerly called "Family Vault for Windows".
+> Formerly called "RJ File Manager" and, before that, "Family Vault for Windows".
 
 ## Install
 
-1. Open the [latest release](https://github.com/technorahul23/RJ_File_Manager/releases/latest)
-   and download `RJ.File.Manager-1.0.<number>.msi`.
+1. Open the [latest release](https://github.com/technorahul23/Automated-File-Manager---by-RJdon/releases/latest)
+   and download the file that ends in `.msi`.
 2. Double-click it. It installs for your Windows user only, so it does not ask for an
    administrator password.
 3. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
@@ -23,7 +23,7 @@ approval: removed files go to a Holding area first, with one-click undo.
 
 ## Open
 
-- Start menu › **RJ File Manager**, or the desktop shortcut.
+- Start menu › **Automated File Manager - by RJdon**, or the desktop shortcut.
 - Your browser opens at `http://127.0.0.1:…` with the Home page.
 - The app keeps running with an icon next to the clock (you may need to click the **^**
   arrow to see it). Click it for **Open** or **Quit**.
@@ -43,8 +43,8 @@ See `SECURITY.md` and `docs/SECURITY_REVIEW.md`.
 On Windows, install Git, JDK 21 (Temurin or another full JDK that includes `jpackage`), and Node.js 22. If you use WinGet, see [CONTRIBUTING.md](CONTRIBUTING.md#install-with-winget-windows) for installation commands and tool verification. After installation, open a new PowerShell window so the updated PATH is available. Then run these commands:
 
 ```powershell
-git clone https://github.com/technorahul23/RJ_File_Manager.git
-cd RJ_File_Manager
+git clone https://github.com/technorahul23/Automated-File-Manager---by-RJdon.git
+cd Automated-File-Manager---by-RJdon
 .\gradlew.bat build proveOffline
 ```
 

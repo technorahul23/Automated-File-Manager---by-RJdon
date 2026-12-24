@@ -1,9 +1,9 @@
-PackageIdentifier: technorahul23.RJFileManager
+PackageIdentifier: technorahul23.AutomatedFileManager
 PackageVersion: 1.0.2
 InstallerType: msi
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/technorahul23/RJ_File_Manager/releases/download/v1.0.0/RJ.File.Manager-1.0.2.msi
+    InstallerUrl: https://github.com/technorahul23/Automated-File-Manager---by-RJdon/releases/download/v1.0.0/RJ.File.Manager-1.0.2.msi
     InstallerSha256: 987238AC41D284F233E7E50D0A44296CA18EAC1C100FAEB66D972AF64A8D64A3
     Scope: user
 ManifestType: installer

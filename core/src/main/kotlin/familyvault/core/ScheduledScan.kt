@@ -98,6 +98,28 @@ class ScheduledScan(
         }
     }
 
+    /**
+     * After the rename: the owner's daily task under the old name is made again under the new
+     * name, at the same hour, starting this copy; then the old one is removed. The owner said yes
+     * to that task already, so it is kept, not dropped. Does nothing when there is no old task.
+     */
+    fun moveOldTask(): Boolean {
+        val xml = runCatching { tasks.query(OLD_TASK_NAME) }.getOrNull() ?: return true
+        val exe = appExe() ?: return false
+        val hour = hourOf(xml) ?: DEFAULT_HOUR
+        val file = File(dataDir, "schedule/task.xml")
+        return try {
+            file.parentFile?.mkdirs()
+            file.writeBytes(byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + taskXml(exe, hour, LocalDate.now()).toByteArray(StandardCharsets.UTF_16LE))
+            val made = tasks.create(TASK_NAME, file) && tasks.query(TASK_NAME) != null
+            made && tasks.delete(OLD_TASK_NAME)
+        } catch (e: Exception) {
+            false
+        } finally {
+            file.delete()
+        }
+    }
+
     /** Removes the app's own task. Nothing else in Task Scheduler is touched. */
     fun remove(): String = if (runCatching { tasks.delete(TASK_NAME) }.getOrDefault(false)) "" else NOT_REMOVED
 
@@ -126,7 +148,9 @@ class ScheduledScan(
 
     companion object {
         const val FLAG = "--scheduled-scan"
-        const val TASK_NAME = "RJ File Manager\\Daily scan"
+        const val TASK_NAME = "Automated File Manager - by RJdon\\Daily scan"
+        /** The task's name before the app was renamed. */
+        const val OLD_TASK_NAME = "RJ File Manager\\Daily scan"
         const val DEFAULT_HOUR = 13
         /** Idle this long before it starts. */
         const val IDLE_MINUTES = 10
@@ -138,7 +162,7 @@ class ScheduledScan(
         const val NOT_CREATED = "NOT_CREATED"
         const val NOT_REMOVED = "NOT_REMOVED"
 
-        /** The installed app's own program ("RJ File Manager.exe"); null when run from Java directly (tests, a developer build). */
+        /** The installed app's own program ("Automated File Manager - by RJdon.exe"); null when run from Java directly (tests, a developer build). */
         fun installedExe(): File? {
             val cmd = ProcessHandle.current().info().command().orElse(null) ?: return null
             val f = File(cmd)
@@ -158,7 +182,7 @@ class ScheduledScan(
         fun taskXml(exe: File, hour: Int, today: LocalDate): String = """<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>RJ File Manager looks for new files and duplicates. It only makes a plan: nothing is moved until you say so.</Description>
+    <Description>Automated File Manager looks for new files and duplicates. It only makes a plan: nothing is moved until you say so.</Description>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
